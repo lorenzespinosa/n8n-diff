@@ -1,27 +1,38 @@
 # n8n-diff
 
-Compare two exported n8n workflow JSON files and see what actually changed.
+[![CI](https://github.com/lorenzespinosa/n8n-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzespinosa/n8n-diff/actions/workflows/ci.yml)
 
-An n8n export carries a lot of noise: instance ids, version stamps, updatedAt
-values, node ids, and key order that shifts between exports. n8n-diff
-normalizes both files first, so the report shows real edits instead of export
-churn. It is built for people reviewing workflow changes: a pull request that
-touches a workflow export, a backup compared against the live version, or two
-branches of the same automation.
+**Compare two exported n8n workflow JSON files and see what actually changed.**
+
+**Why it exists:** a plain text diff of two n8n exports is mostly noise: instance ids, version stamps, updatedAt values, node ids, and key order that shifts between exports. n8n-diff normalizes both files first, so the report shows real edits instead of export churn.
+
+It is built for people reviewing workflow changes: a pull request that touches a workflow export, a backup compared against the live version, or two branches of the same automation. No dependencies, Node.js standard library only.
+
+## Quick start
+
+Needs Node.js 18 or newer and git.
+
+```sh
+git clone https://github.com/lorenzespinosa/n8n-diff.git
+cd n8n-diff
+node src/cli.js sample/before.json sample/after.json
+```
+
+The output is the report shown in the [Example](#example) below. Exit code `1` means differences were found.
+
+To compare your own exports without cloning:
+
+```sh
+npx github:lorenzespinosa/n8n-diff before.json after.json
+```
 
 ## Install
 
-Requires Node 18 or newer.
-
 ```sh
-npm install -g n8n-diff
+npm install -g github:lorenzespinosa/n8n-diff
 ```
 
-Or run it straight from a checkout:
-
-```sh
-node src/cli.js before.json after.json
-```
+Install from GitHub as shown. The package is not published to the npm registry.
 
 ## Usage
 
@@ -31,7 +42,7 @@ n8n-diff <before.json> <after.json> [--format text|json] [--keep-volatile] [--on
 
 ### Example
 
-Take two exports of the same workflow. The second one moves the Webhook node
+Take two exports of the same workflow. Both files ship in [`sample/`](sample/). The second one moves the Webhook node
 on the canvas, points Create order at a v2 endpoint with a timeout, replaces
 the Slack alert with a Code node, rewires the connection, and activates the
 workflow. It also carries new version stamps and node ids, which is just
@@ -190,17 +201,21 @@ The exit codes make it easy to gate CI on workflow drift:
 n8n-diff exported/baseline.json exported/pull-request.json
 ```
 
-## Alongside n8n-lint and n8n-audit
+## Limitations
 
-This tool sits between two siblings in the same family:
+- Nodes are matched by name. A rename with no other edit is detected; a rename plus an edit shows as a remove and an add.
+- Parameter values are compared as data. A Code node or expression that was only reformatted still counts as a change.
+- It compares two files. It does not fetch workflows from an n8n instance.
+- The list of volatile fields is fixed. `--keep-volatile` turns all of them back on at once.
 
-- `n8n-lint` checks a single workflow export against rules and flags issues
-  in the file you have right now.
-- `n8n-audit` scores a workflow for overall health and risk.
-- `n8n-diff` explains the edit itself: what changed between two exports.
+## Related tools
 
-Together they cover a review end to end. Lint catches problems, audit scores
-quality, and diff shows exactly what a change touched before you approve it.
+Part of a small set of n8n tools by the same author. Together they cover a review end to end:
+
+- [n8n-lint](https://github.com/lorenzespinosa/n8n-lint): static checks for one workflow export, built for CI.
+- [n8n-audit](https://github.com/lorenzespinosa/n8n-audit): scored health report for a folder of workflows.
+- [n8n-diff](https://github.com/lorenzespinosa/n8n-diff): what really changed between two workflow exports (this repo).
+- [n8n-antipatterns](https://github.com/lorenzespinosa/n8n-antipatterns): a cited catalog of common workflow mistakes, mapped to n8n-lint rules.
 
 ## Development
 
@@ -209,6 +224,13 @@ npm test
 ```
 
 The suite uses only `node:test`, so there is nothing to install.
+
+## Support and contact
+
+Built and maintained by Lorenz Leslie Espinosa, IT systems and automation
+consultant. For help setting this up, a review of your workflows, or ongoing
+support, visit [lorenzespinosa.com](https://lorenzespinosa.com). Please leave
+client names and confidential details out of a first message.
 
 ## License
 
