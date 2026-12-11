@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/lorenzespinosa/n8n-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzespinosa/n8n-diff/actions/workflows/ci.yml)
 
-**Compare two exported n8n workflow JSON files and see what actually changed.**
+A sample order workflow changed. The export contains new IDs and timestamps, but the change I'd ask about first is the missing Slack alert. Who gets notified now?
 
-**Why it exists:** a plain text diff of two n8n exports is mostly noise: instance ids, version stamps, updatedAt values, node ids, and key order that shifts between exports. n8n-diff normalizes both files first, so the report shows real edits instead of export churn.
+Compare the [original workflow](sample/before.json) with the [edited version](sample/after.json), or [read the example](#example). n8n-diff shows the removed alert, a new timeout and the switch from inactive to active. It filters out routine export changes by default.
 
-It is built for people reviewing workflow changes: a pull request that touches a workflow export, a backup compared against the live version, or two branches of the same automation. No dependencies, Node.js standard library only.
+Runs locally with Node.js and no external dependencies.
+
+**[Try the order review](examples/README.md)** with `node examples/review-brief.js`. The sample exits with code 1 because the changes need review.
 
 ## Quick start
 
