@@ -39,8 +39,17 @@ Install from GitHub as shown. The package is not published to the npm registry.
 ## Usage
 
 ```sh
-n8n-diff <before.json> <after.json> [--format text|json] [--keep-volatile] [--only nodes|connections|parameters]
+n8n-diff <before.json> <after.json> [--format text|json] [--summary] [--keep-volatile] [--only nodes|connections|parameters]
 ```
+
+To see counts without node names or settings, run this on the bundled exports:
+
+```sh
+node src/cli.js sample/before.json sample/after.json --summary --only parameters
+```
+
+It prints `Summary: 2 parameter changes` and exits `1`. Omit `--only parameters`
+to count all changes, or omit `--summary` to see the details.
 
 ### Example
 
@@ -180,6 +189,9 @@ to compare the files exactly as exported.
 ## Options
 
 - `--format text|json`: output format, default `text`.
+- `--summary`: print just the final line, or `Summary: identical` when nothing
+  differs in the selected scope. Exit codes stay the same. Combining it with
+  `--format json` is an error; use the JSON report's `summary` field instead.
 - `--keep-volatile`: compare volatile fields too, as described above.
 - `--only nodes|connections|parameters`: limit the report to one scope. The
   exit code follows the selected scope, so

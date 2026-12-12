@@ -16,6 +16,7 @@ Compare two exported n8n workflow JSON files and print what changed.
 
 Options:
   --format text|json   output format (default: text)
+  --summary            print only the summary line (text format only)
   --keep-volatile      keep fields that usually change between exports
                        (id, updatedAt, versionId, meta.instanceId, empty pinData)
   --only scope         limit the comparison to nodes, connections, or parameters
@@ -47,6 +48,7 @@ function parseArgs(argv) {
   const options = {
     files: [],
     format: 'text',
+    summary: false,
     keepVolatile: false,
     only: null,
     help: false,
@@ -60,6 +62,8 @@ function parseArgs(argv) {
       options.help = true;
     } else if (arg === '--version') {
       options.version = true;
+    } else if (arg === '--summary') {
+      options.summary = true;
     } else if (arg === '--keep-volatile') {
       options.keepVolatile = true;
     } else if (arg === '--format' || arg.startsWith('--format=')) {
@@ -87,6 +91,9 @@ function parseArgs(argv) {
 
   if (!options.help && !options.version && options.files.length !== 2) {
     fail('expected exactly two workflow files, for example: n8n-diff before.json after.json');
+  }
+  if (options.summary && options.format === 'json') {
+    fail('--summary cannot be used with --format json');
   }
   return options;
 }
@@ -136,7 +143,7 @@ function run(argv, io = {}) {
     return 2;
   }
 
-  stdout.write(options.format === 'json' ? renderJson(result) : renderText(result));
+  stdout.write(options.format === 'json' ? renderJson(result) : renderText(result, options));
   return result.identical ? 0 : 1;
 }
 
