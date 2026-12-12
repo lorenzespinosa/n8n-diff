@@ -62,6 +62,53 @@ test('exits 1 when there are differences', () => {
   assert.ok(captured.stdout.includes('nodes[A].parameters.x'), captured.stdout);
 });
 
+test('--summary prints only change counts and exits 1', () => {
+  const before = fixture('before.json', makeWorkflow({ nodes: [makeNode()] }));
+  const after = fixture('after.json', makeWorkflow({
+    nodes: [makeNode({ parameters: { timeout: 5000, retry: true } }), makeNode({ name: 'Save' })],
+  }));
+  const captured = capture();
+  assert.equal(run([before, after, '--summary'], captured.io), 1, captured.stderr);
+  assert.equal(captured.stdout, 'Summary: 1 node added, 2 parameter changes\n');
+  assert.equal(captured.stderr, '');
+});
+
+test('--summary prints one line for identical inputs and exits 0', () => {
+  const file = fixture('same.json', makeWorkflow());
+  const captured = capture();
+  assert.equal(run(['--summary', file, file], captured.io), 0);
+  assert.equal(captured.stdout, 'Summary: identical\n');
+  assert.equal(captured.stderr, '');
+});
+
+test('--summary rejects JSON in either flag order before reading files', () => {
+  for (const args of [['--summary', '--format', 'json'], ['--format=json', '--summary']]) {
+    const captured = capture();
+    assert.equal(run(['x.json', 'y.json', ...args], captured.io), 2);
+    assert.equal(captured.stdout, '');
+    assert.match(captured.stderr, /--summary.*--format json/);
+  }
+});
+
+test('--summary counts only the selected scope and respects --keep-volatile', () => {
+  const before = fixture('before.json', makeWorkflow({ nodes: [makeNode()] }));
+  const after = fixture('after.json', makeWorkflow({
+    nodes: [makeNode({ id: 'new-id' }), makeNode({ name: 'Save' })],
+  }));
+  const nodes = capture();
+  assert.equal(run([before, after, '--summary', '--only=nodes'], nodes.io), 1);
+  assert.equal(nodes.stdout, 'Summary: 1 node added\n');
+
+  const args = [before, after, '--summary', '--only', 'parameters'];
+  const normalized = capture();
+  assert.equal(run(args, normalized.io), 0);
+  assert.equal(normalized.stdout, 'Summary: identical\n');
+
+  const strict = capture();
+  assert.equal(run([...args, '--keep-volatile'], strict.io), 1);
+  assert.equal(strict.stdout, 'Summary: 1 parameter change\n');
+});
+
 test('exits 2 when a file argument is missing', () => {
   const captured = capture();
   const code = run(['only-one.json'], captured.io);
@@ -172,6 +219,7 @@ test('prints usage for --help and exits 0', () => {
   assert.equal(code, 0);
   assert.ok(captured.stdout.includes('Usage: n8n-diff'), captured.stdout);
   assert.ok(captured.stdout.includes('--keep-volatile'), captured.stdout);
+  assert.match(captured.stdout, /--summary/);
 });
 
 test('prints the version for --version and exits 0', () => {

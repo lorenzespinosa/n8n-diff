@@ -39,14 +39,38 @@ Install from GitHub as shown. The package is not published to the npm registry.
 ## Usage
 
 ```sh
-n8n-diff <before.json> <after.json> [--format text|json] [--keep-volatile] [--only nodes|connections|parameters]
+n8n-diff <before.json> <after.json> [--format text|json|markdown] [--summary] [--keep-volatile] [--only nodes|connections|parameters]
 ```
+
+To see counts without node names or settings, run this on the bundled exports:
+
+```sh
+node src/cli.js sample/before.json sample/after.json --summary --only parameters
+```
+
+It prints `Summary: 2 parameter changes` and exits `1`. Omit `--only parameters`
+to count all changes, or omit `--summary` to see the details.
+
+### Markdown for a pull request
+
+```sh
+node src/cli.js sample/before.json sample/after.json --format markdown
+```
+
+Paste the output into a GitHub review. The sample shows which routes changed,
+counts two setting changes on `Create order`, and asks who should receive
+alerts now that `Slack alert` is gone. It exits `1` because the exports differ.
+
+**Check node labels before sharing.** Markdown omits setting values and field
+paths, but labels can contain private information. Use `--summary` instead
+for counts without labels. `--format=markdown` also works with `--only` and
+`--keep-volatile`. With `--only`, “no differences” applies only to that scope.
 
 ### Example
 
 Take two exports of the same workflow. Both files ship in [`sample/`](sample/). The second one moves the Webhook node
-on the canvas, points Create order at a v2 endpoint with a timeout, replaces
-the Slack alert with a Code node, rewires the connection, and activates the
+on the canvas, points Create order at a v2 endpoint with a timeout, removes
+the Slack alert, adds a Code node, rewires the connection, and activates the
 workflow. It also carries new version stamps and node ids, which is just
 export noise.
 
@@ -179,7 +203,11 @@ to compare the files exactly as exported.
 
 ## Options
 
-- `--format text|json`: output format, default `text`.
+- `--format text|json|markdown`: output format, default `text`.
+- `--summary`: print just the final line, or `Summary: identical` when nothing
+  differs in the selected scope. Exit codes stay the same. Combining it with
+  `--format json` or `--format markdown` is an error. For JSON, use the
+  report's `summary` field instead.
 - `--keep-volatile`: compare volatile fields too, as described above.
 - `--only nodes|connections|parameters`: limit the report to one scope. The
   exit code follows the selected scope, so

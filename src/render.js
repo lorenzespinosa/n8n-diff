@@ -52,15 +52,12 @@ function summaryLine(summary) {
   return `Summary: ${parts.join(', ')}`;
 }
 
-function renderText(result) {
-  const lines = [];
+function renderText(result, { summary = false } = {}) {
+  const footer = result.identical ? 'Summary: identical' : summaryLine(result.summary);
+  if (summary) return `${footer}\n`;
+  if (result.identical) return `No differences after normalization.\n\n${footer}\n`;
 
-  if (result.identical) {
-    lines.push('No differences after normalization.');
-    lines.push('');
-    lines.push('Summary: identical');
-    return `${lines.join('\n')}\n`;
-  }
+  const lines = [];
 
   if (result.addedNodes.length > 0) {
     lines.push('Added nodes');
@@ -119,7 +116,7 @@ function renderText(result) {
     lines.push('');
   }
 
-  lines.push(summaryLine(result.summary));
+  lines.push(footer);
   return `${lines.join('\n')}\n`;
 }
 
