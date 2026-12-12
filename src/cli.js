@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { diffWorkflows } from './diff.js';
 import { readWorkflow } from './reader.js';
 import { renderJson, renderText } from './render.js';
+import { renderMarkdown } from './markdown.js';
 
 // Mirrors the version in package.json.
 const VERSION = '0.1.0';
@@ -15,7 +16,8 @@ const USAGE = `Usage: n8n-diff <before.json> <after.json> [options]
 Compare two exported n8n workflow JSON files and print what changed.
 
 Options:
-  --format text|json   output format (default: text)
+  --format text|json|markdown
+                       output format (default: text)
   --summary            print only the summary line (text format only)
   --keep-volatile      keep fields that usually change between exports
                        (id, updatedAt, versionId, meta.instanceId, empty pinData)
@@ -29,7 +31,7 @@ Exit codes:
   2  error, for example bad arguments, an unreadable file, or invalid JSON
 `;
 
-const FORMATS = new Set(['text', 'json']);
+const FORMATS = new Map([['text', renderText], ['json', renderJson], ['markdown', renderMarkdown]]);
 const SCOPES = new Set(['nodes', 'connections', 'parameters']);
 
 function fail(message) {
@@ -71,7 +73,7 @@ function parseArgs(argv) {
         ? arg.slice('--format='.length)
         : nextValue(argv, i++, '--format');
       if (!FORMATS.has(value)) {
-        fail(`unknown format "${value}", expected text or json`);
+        fail(`unknown format "${value}", expected text, json, or markdown`);
       }
       options.format = value;
     } else if (arg === '--only' || arg.startsWith('--only=')) {
@@ -92,8 +94,8 @@ function parseArgs(argv) {
   if (!options.help && !options.version && options.files.length !== 2) {
     fail('expected exactly two workflow files, for example: n8n-diff before.json after.json');
   }
-  if (options.summary && options.format === 'json') {
-    fail('--summary cannot be used with --format json');
+  if (options.summary && options.format !== 'text') {
+    fail(`--summary cannot be used with --format ${options.format}`);
   }
   return options;
 }
@@ -128,7 +130,11 @@ function run(argv, io = {}) {
     before = readWorkflow(options.files[0]);
     after = readWorkflow(options.files[1]);
   } catch (err) {
-    stderr.write(`n8n-diff: ${err.message}\n`);
+    // Reader errors can include paths and excerpts from malformed JSON.
+    const message = options.format === 'markdown'
+      ? `cannot read or validate the ${before ? 'second' : 'first'} workflow export`
+      : err.message;
+    stderr.write(`n8n-diff: ${message}\n`);
     return 2;
   }
 
@@ -143,7 +149,8 @@ function run(argv, io = {}) {
     return 2;
   }
 
-  stdout.write(options.format === 'json' ? renderJson(result) : renderText(result, options));
+  const render = FORMATS.get(options.format);
+  stdout.write(render(result, options));
   return result.identical ? 0 : 1;
 }
 
