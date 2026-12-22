@@ -257,8 +257,8 @@ The suite uses only `node:test`, so there is nothing to install.
 
 ## Support and contact
 
-Built and maintained by Lorenz Leslie Espinosa, IT systems and automation
-consultant. For help setting this up, a review of your workflows, or ongoing
+Built and maintained by Lorenz Leslie Espinosa, AI automation engineer.
+For help setting this up, a review of your workflows, or ongoing
 support, visit [lorenzespinosa.com](https://lorenzespinosa.com). Please leave
 client names and confidential details out of a first message.
 
