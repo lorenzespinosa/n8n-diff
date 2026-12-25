@@ -25,16 +25,16 @@ The output is the report shown in the [Example](#example) below. Exit code `1` m
 To compare your own exports without cloning:
 
 ```sh
-npx github:lorenzespinosa/n8n-diff before.json after.json
+npx n8n-diff before.json after.json
 ```
 
 ## Install
 
 ```sh
-npm install -g github:lorenzespinosa/n8n-diff
+npm install -g n8n-diff
 ```
 
-Install from GitHub as shown. The package is not published to the npm registry.
+To try changes that are not released yet, use `npx github:lorenzespinosa/n8n-diff`.
 
 ## Usage
 

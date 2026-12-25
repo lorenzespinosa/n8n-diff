@@ -4,8 +4,15 @@ All notable changes to this project are documented here. The project follows [Se
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+### Added
+- First release on the npm registry: `npx n8n-diff` and `npm install -g n8n-diff`.
+- `--summary` prints only the change counts.
+- `--format markdown` writes a review checklist to paste into a pull request.
+
 ### Changed
-- README: a verified quick start, why the tool exists, limitations, related tools, and support and contact. The install command now points at GitHub; the package is not on the npm registry, so `npm install -g n8n-diff` failed.
+- README: a verified quick start, why the tool exists, limitations, related tools, and support and contact.
 - CI runs on Node 18, 20, 22, and 24 with current action versions, and weekly update checks now cover the actions too.
 
 ## [0.1.0] - 2026-11-08
