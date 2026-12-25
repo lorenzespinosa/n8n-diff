@@ -1,6 +1,6 @@
 {
   "name": "n8n-diff",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compare two exported n8n workflow JSON files and print what actually changed",
   "license": "MIT",
   "author": "Lorenz Espinosa",
@@ -25,6 +25,15 @@
   "files": [
     "src",
     "README.md",
-    "LICENSE"
-  ]
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lorenzespinosa/n8n-diff.git"
+  },
+  "homepage": "https://github.com/lorenzespinosa/n8n-diff#readme",
+  "bugs": {
+    "url": "https://github.com/lorenzespinosa/n8n-diff/issues"
+  }
 }
